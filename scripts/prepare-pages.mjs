@@ -4,6 +4,9 @@ const { CLOUDFLARE_API_TOKEN: token, CLOUDFLARE_ACCOUNT_ID: account, PAGES_URL: 
 if (!token || !/^[a-f0-9]{32}$/i.test(account || '') || !url) {
   throw new Error('Set CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID and PAGES_URL.');
 }
+if (!process.env.TELEGRAM_CLIENT_ID || !process.env.TELEGRAM_CLIENT_SECRET) {
+  throw new Error('The main round requires Telegram credentials.');
+}
 const origin = new URL(url).origin;
 if (!/^https:\/\/[a-z0-9.-]+$/i.test(origin)) throw new Error('Pages requires an HTTPS origin.');
 
@@ -69,4 +72,6 @@ await cp('dist', 'pages-build', {
   filter: path => !path.split(/[\\/]/).some(part => part === 'server' || part === '.openai'),
 });
 await writeFile('pages-build/ballot-config.js', 'export const ballotEndpoint = ' + JSON.stringify(endpoint) + ';\n');
+const mainEndpoint = new URL('/api/main-ballot', endpoint).href;
+await writeFile('pages-build/main-ballot-config.js', 'export const mainBallotEndpoint = ' + JSON.stringify(mainEndpoint) + ';\n');
 

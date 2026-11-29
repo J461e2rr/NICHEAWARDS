@@ -2,14 +2,34 @@
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 const starts = [[.03,.27],[.8,.12],[.68,.71],[.73,.48],[.25,.18],[.06,.74],[.36,.41],[.10,.17],[.84,.27],[.44,.47],[.18,.56],[.13,.78],[.77,.88],[.65,.6],[.17,.83]];
-const shards = [...stage.querySelectorAll('.shard')].map((element, i) => {
+const glass = stage.querySelector('.glass');
+const votingCards = stage.querySelector('#round-cards');
+function makeShard(element, i, start, card) {
   const angle = i * 2.4 + .9;
   return {
-    element, index: i, start: starts[i], phase: angle, lower: i >= 7,
+    element, index: i, start, card, phase: angle, lower: i >= 7,
     x: 0, y: 0, vx: 21 * Math.cos(angle), vy: 17 * Math.sin(angle),
     rotation: Number(element.dataset.angle), spin: 0, drag: null,
   };
-});
+}
+const shards = [...glass.querySelectorAll('.shard')].map((element, i) => makeShard(element, i, starts[i]));
+
+function spawnVotingShards() {
+  const cards = votingCards?.children;
+  if (!cards?.length || shards.length > starts.length) return;
+  const designs = ['a', 'd', 'c', 'f'];
+  for (const [i, card] of Array.from(cards).entries()) {
+    for (const [side, x] of [.12, .86].entries()) {
+      const shard = document.createElement('div');
+      shard.className = 'shard shard--' + designs[(2 * i + side) % designs.length];
+      shard.dataset.angle = side ? 28 + i * 13 : -32 - i * 17;
+      glass.append(shard);
+      const particle = makeShard(shard, shards.length, [x, side ? .64 : .25], card);
+      shards.push(particle);
+      bindDrag(particle);
+    }
+  }
+}
 
 function draw(shard) {
   shard.element.style.transform =
@@ -17,6 +37,7 @@ function draw(shard) {
 }
 
 function resize() {
+  spawnVotingShards();
   const heroHeight = stage.querySelector('.hero').clientHeight;
   const nominations = stage.querySelector('.nominations');
   for (const shard of shards) {
@@ -28,7 +49,14 @@ function resize() {
     shard.top = -.3 * h;
     shard.bottom = maxY + .3 * h;
     shard.x = clamp(shard.ready ? shard.x : maxX * shard.start[0], shard.left, shard.right);
-    shard.y = clamp(shard.ready ? shard.y : shard.lower ? (shard.index >= 13 ? nominations.offsetTop + nominations.offsetHeight + (maxY - nominations.offsetTop - nominations.offsetHeight) * shard.start[1] : heroHeight + (nominations.offsetHeight - h) * shard.start[1]) : (heroHeight - h) * shard.start[1], shard.top, shard.bottom);
+    if (shard.card) {
+      const origin = shard.card.getBoundingClientRect().top - stage.getBoundingClientRect().top;
+      const anchor = origin + (shard.card.offsetHeight - h) * shard.start[1];
+      shard.y = clamp(shard.ready ? shard.y + anchor - shard.anchor : anchor, shard.top, shard.bottom);
+      shard.anchor = anchor;
+    } else {
+      shard.y = clamp(shard.ready ? shard.y : shard.lower ? (shard.index >= 13 ? nominations.offsetTop + nominations.offsetHeight + (maxY - nominations.offsetTop - nominations.offsetHeight) * shard.start[1] : heroHeight + (nominations.offsetHeight - h) * shard.start[1]) : (heroHeight - h) * shard.start[1], shard.top, shard.bottom);
+    }
     shard.ready = true;
     draw(shard);
   }
@@ -66,7 +94,7 @@ function animate(time) {
   frame = requestAnimationFrame(animate);
 }
 
-for (const s of shards) {
+function bindDrag(s) {
   const el = s.element;
   el.addEventListener('pointerdown', event => {
     if (event.button !== 0 || s.drag) return;
@@ -105,7 +133,10 @@ function updateMotion() {
   if (!motion.matches) frame = requestAnimationFrame(animate);
 }
 
-new ResizeObserver(resize).observe(stage);
+shards.forEach(bindDrag);
+const layoutObserver = new ResizeObserver(resize);
+layoutObserver.observe(stage);
+if (votingCards) layoutObserver.observe(votingCards);
 motion.addEventListener('change', updateMotion);
 resize();
 updateMotion();

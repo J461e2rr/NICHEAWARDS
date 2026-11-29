@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['.github/workflows/deploy.yml', 'scripts/prepare-pages.mjs', 'dist/style.css']
+    paths: ['.github/workflows/deploy.yml', 'scripts/prepare-pages.mjs', 'dist/**', 'worker/**', 'drizzle/**', 'wrangler.example.json']
 
 permissions:
   contents: read
@@ -44,6 +44,7 @@ jobs:
             npx --yes wrangler@4.165.0 deploy --config wrangler.pages.json
           fi
           node scripts/check-pages.mjs
+          node scripts/check-main.mjs
       - uses: actions/upload-pages-artifact@v4
         with:
           path: pages-build
