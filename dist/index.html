@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#e0e0e0">
   <title>Нишевая премия</title>
   <link rel="stylesheet" href="style.css?v=4">
-  <link rel="stylesheet" href="main-voting.css?v=5">
+  <link rel="stylesheet" href="main-voting.css?v=6">
 </head>
 <body id="top">
   <svg class="optics" aria-hidden="true" width="0" height="0" xmlns="http://www.w3.org/2000/svg">
@@ -44,7 +44,7 @@
           <h1 id="title"><img src="figma-logo.png" width="828" height="436" alt="Нишевая премия"></h1>
         </div>
         <p>Награждение самых нишевых в галактике</p>
-        <a class="glass-button vote-link" href="#voting"><span>ГОЛОСОВАТЬ</span></a>
+        <a class="glass-button vote-link" href="#voting"><span>НОМИНАЦИИ</span></a>
       </div>
     </section>
     <section class="nominations" id="nominations" aria-labelledby="nomination-title">
@@ -53,9 +53,6 @@
     </section>
     <section class="voting main-voting" id="voting" aria-labelledby="voting-title">
       <h2 class="visually-hidden" id="voting-title">Основное голосование</h2>
-      <p class="preview-note" role="status">Локальный предпросмотр. Выбор сохраняется в этом браузере.</p>
-      <a id="main-telegram-login" class="round-vote" hidden>Войти через Telegram</a>
-      <button id="main-ballot-retry" class="round-vote" type="button" hidden>Обновить голоса</button>
       <div id="round-cards"></div>
       <template id="round-card-template">
         <article class="round-card">
@@ -66,7 +63,7 @@
           </div>
           <div class="round-actions">
             <p class="candidate-name"></p>
-            <button class="round-vote" type="button">Отдать голос</button>
+            <p class="voting-closed">голосование окончено, ждем на премии в 17:30 по МСК 26 декабря</p>
             <button class="round-material" type="button" hidden>Смотреть материал</button>
             <p class="empty-category" hidden>К сожелению никого:(</p>
             <p class="visually-hidden local-status" role="status"></p>
@@ -83,6 +80,6 @@
   </main>
   <script src="motion.js?v=4" defer></script>
   <script src="trophy.js?v=mobile-font-2" type="module"></script>
-  <script src="main-voting.js?v=7" type="module"></script>
+  <script src="main-voting.js?v=8" type="module"></script>
 </body>
 </html>

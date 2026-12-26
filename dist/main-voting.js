@@ -1,14 +1,11 @@
 import { categories } from './nominees.js?v=3';
-import { createBallot } from './main-ballot.js';
 
 const template = document.querySelector('#round-card-template');
 const list = document.querySelector('#category-list');
 const cards = document.querySelector('#round-cards');
 const dialog = document.querySelector('#material-dialog');
 const materialItems = document.querySelector('#material-items');
-const updateControls = [];
-const ballot = createBallot(() => updateControls.forEach(update => update()));
-ballot.start();
+
 
 const create = (tag, text = '') => {
   const element = document.createElement(tag);
@@ -171,12 +168,11 @@ function buildCard(round) {
   const carousel = card.querySelector('.round-carousel');
   const brackets = card.querySelector('.round-brackets');
   const name = card.querySelector('.candidate-name');
-  const vote = card.querySelector('.round-vote');
   const material = card.querySelector('.round-material');
   const empty = card.querySelector('.empty-category');
   const status = card.querySelector('.local-status');
   const size = round.candidates.length;
-  let index = Math.max(0, round.candidates.findIndex(candidate => candidate.id === ballot.choice(round.id)));
+  let index = 0;
   let drag;
   carousel.classList.toggle('is-draggable', size > 1);
 
@@ -205,7 +201,7 @@ function buildCard(round) {
     carousel.replaceChildren();
     carousel.hidden = !candidate;
     brackets.hidden = !candidate;
-    name.hidden = vote.hidden = !candidate;
+    name.hidden = !candidate;
     empty.hidden = Boolean(candidate);
     material.hidden = !candidate?.materials?.length;
     if (!candidate) return;
@@ -223,19 +219,8 @@ function buildCard(round) {
       carousel.append(portrait);
     }
     name.textContent = candidate.name;
-    updateVote();
+    status.textContent = 'Номинант: ' + candidate.name;
   }
-
-  function updateVote() {
-    const candidate = round.candidates[index];
-    if (!candidate) return;
-    const chosen = ballot.choice(round.id) === candidate.id;
-    vote.disabled = !ballot.available();
-    vote.textContent = chosen ? 'Отменить голос' : 'Отдать голос';
-    vote.setAttribute('aria-pressed', String(chosen));
-    status.textContent = chosen ? 'Выбран: ' + candidate.name : 'Номинант: ' + candidate.name;
-  }
-  updateControls.push(updateVote);
 
   carousel.addEventListener('keydown', event => {
     if (!['ArrowLeft', 'ArrowRight'].includes(event.key) || size < 2) return;
@@ -275,17 +260,6 @@ function buildCard(round) {
   }
   window.addEventListener('pointerup', finishDrag);
   window.addEventListener('pointercancel', finishDrag);
-  vote.addEventListener('click', async () => {
-    const candidate = round.candidates[index];
-    const casting = ballot.choice(round.id) !== candidate.id;
-    const saved = await ballot.save(round.id, casting ? candidate.id : null);
-    if (saved && casting && round.candidates[index] === candidate && !reducedMotion.matches) {
-      for (const animation of brackets.getAnimations()) animation.cancel();
-      brackets.animate([{ rotate: '0deg' }, { rotate: '360deg' }], {
-        duration: 690, easing: 'cubic-bezier(.45, 0, .25, 1)',
-      });
-    }
-  });
   material.addEventListener('click', () => openMaterials(round.candidates[index]));
   render();
   return card;

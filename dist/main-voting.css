@@ -122,3 +122,5 @@ button.portrait { cursor: pointer; }
 @media (max-width: 460px) {
   .round-card { min-height: 470px; }
 }
+
+.voting-closed { margin: 0; width: 92%; max-width: 38em; font: max(.85rem, 2.8cqw)/1.45 var(--pixel); text-wrap: balance; }
